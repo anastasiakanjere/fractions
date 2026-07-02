@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>🧮 Fraction Challenge</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            background: #f0f4f8;
+            min-height: 100vh;
+            padding: 30px 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background: white;
+            border-radius: 40px;
+            padding: 30px 28px 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.08);
+        }
+        h1 {
+            font-size: 2.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 4px;
+        }
+        .subhead {
+            color: #3a4a5e;
+            text-align: center;
+            font-size: 1.05rem;
+            border-bottom: 2px solid #e6edf4;
+            padding-bottom: 16px;
+            margin-bottom: 22px;
+        }
+
+        .level-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin: 12px 0 6px;
+        }
+        .level-btn {
+            border: none;
+            border-radius: 60px;
+            padding: 18px 6px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.12s ease;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.06);
+            color: #1e1e2a;
+            background: #eef2f6;
+        }
+        .level-btn:hover { transform: scale(0.96); }
+        .level-btn:active { transform: scale(0.93); }
+        .gold { background: #f7e05e; color: #4d3d00; }
+        .green { background: #6fcf97; color: #00331a; }
+        .purple { background: #bb86fc; color: #1f0033; }
+        .black { background: #2d2d3f; color: #f0f0f5; }
+
+        .worksheet { margin-top: 8px; }
+        .question-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 12px;
+            border-bottom: 1px solid #edf2f7;
+            flex-wrap: wrap;
+        }
+        .question-row .qnum {
+            font-weight: 600;
+            color: #4f657d;
+            min-width: 32px;
+            font-size: 0.95rem;
+        }
+        .question-row .qtext {
+            font-size: 1.4rem;
+            font-weight: 500;
+            flex: 1;
+            min-width: 180px;
+            color: #0b1a2a;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+        .question-row .qinput {
+            width: 140px;
+            padding: 8px 6px;
+            font-size: 1.15rem;
+            text-align: center;
+            border: 2px solid #cddae9;
+            border-radius: 30px;
+            background: white;
+            outline: none;
+            transition: 0.12s;
+            font-weight: 500;
+            font-family: inherit;
+        }
+        .question-row .qinput:focus {
+            border-color: #6f8fc0;
+            box-shadow: 0 0 0 3px rgba(80, 120, 200, 0.2);
+        }
+        .question-row .qinput.correct {
+            border-color: #1e8b4a;
+            background: #e6f7ed;
+        }
+        .question-row .qinput.wrong {
+            border-color: #b13a4b;
+            background: #fde8eb;
+        }
+        .question-row .qinput:disabled {
+            opacity: 0.8;
+        }
+        .qfeedback {
+            font-size: 1.0rem;
+            font-weight: 600;
+            min-width: 180px;
+        }
+        .qfeedback.correct { color: #1e7b4a; }
+        .qfeedback.wrong { color: #b13a4b; }
+        .qfeedback .show-answer {
+            font-weight: 400;
+            color: #4a5f77;
+            font-size: 0.9rem;
+        }
+        .frac-preview {
+            font-size: 1.2rem;
+            margin-left: 4px;
+            color: #2d4a6e;
+            font-weight: 500;
+        }
+
+        /* ---- Stacked fraction styles ---- */
+        .frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            margin: 0 2px;
+            font-size: 1.1em;
+            line-height: 1.2;
+        }
+        .frac .num {
+            border-bottom: 2px solid #1a2a3a;
+            padding: 0 6px 2px 6px;
+            font-weight: 600;
+        }
+        .frac .den {
+            padding: 2px 6px 0 6px;
+            font-weight: 600;
+        }
+        .mixed-frac {
+            display: inline-flex;
+            align-items: center;
+            vertical-align: middle;
+            gap: 0;
+        }
+        .mixed-frac .whole {
+            font-weight: 600;
+            font-size: 1.2em;
+            padding-right: 2px;
+        }
+        .mixed-frac .frac {
+            font-size: 1em;
+        }
+        .frac-sign {
+            margin: 0 4px;
+            font-weight: 600;
+        }
+        .frac-eq {
+            margin: 0 6px;
+            font-weight: 600;
+        }
+        .frac-question {
+            font-size: 1.4rem;
+            display: inline-flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 2px 4px;
+        }
+        .frac-question .frac {
+            font-size: 1.2rem;
+        }
+        .frac-question .mixed-frac .frac {
+            font-size: 1.1rem;
+        }
+        /* Equivalent fraction specific */
+        .eq-frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            margin: 0 2px;
+            font-size: 1.1em;
+            line-height: 1.2;
+        }
+        .eq-frac .num {
+            border-bottom: 2px solid #1a2a3a;
+            padding: 0 6px 2px 6px;
+            font-weight: 600;
+        }
+        .eq-frac .den {
+            padding: 2px 6px 0 6px;
+            font-weight: 600;
+        }
+        .eq-frac .num-placeholder {
+            border-bottom: 2px solid #1a2a3a;
+            padding: 0 6px 2px 6px;
+            font-weight: 600;
+            color: #b13a4b;
+            min-width: 20px;
+            text-align: center;
+        }
+        .eq-frac .num-placeholder::before {
+            content: "?";
+        }
+
+        .action-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px;
+            margin: 26px 0 12px;
+        }
+        .primary-btn {
+            background: #1d3557;
+            border: none;
+            border-radius: 60px;
+            padding: 14px 38px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: 0.1s;
+            box-shadow: 0 4px 0 #0b1a2e;
+        }
+        .primary-btn:hover { background: #264b7a; transform: scale(0.97); }
+        .primary-btn:active { transform: scale(0.94); }
+        .primary-btn:disabled {
+            opacity: 0.5;
+            transform: none;
+            cursor: default;
+        }
+        .secondary-btn {
+            background: #dce4ed;
+            border: none;
+            border-radius: 60px;
+            padding: 14px 28px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            color: #1f344a;
+            transition: 0.1s;
+        }
+        .secondary-btn:hover { background: #c8d3e0; }
+
+        .score-display {
+            text-align: center;
+            font-size: 1.4rem;
+            font-weight: 600;
+            padding: 12px;
+            background: #eef4fa;
+            border-radius: 60px;
+            margin: 6px 0 4px;
+        }
+        .score-display span { color: #1d3d5c; }
+
+        .perfect-banner {
+            display: none;
+            background: #f5f9ff;
+            border-radius: 48px;
+            padding: 18px 16px 22px;
+            margin: 12px 0 6px;
+            border: 4px solid #f7d44a;
+            text-align: center;
+        }
+        .perfect-banner.show { display: block; }
+        .perfect-banner .trophy { font-size: 3.4rem; display: block; }
+        .perfect-banner h2 { font-size: 2.2rem; }
+
+        .hidden { display: none; }
+
+        @media (max-width: 700px) {
+            .container { padding: 20px 14px; }
+            .question-row { padding: 12px 6px; gap: 6px; }
+            .question-row .qtext { font-size: 1.1rem; min-width: 120px; }
+            .question-row .qinput { width: 100px; font-size: 1rem; }
+            .qfeedback { min-width: 120px; font-size: 0.85rem; }
+            .level-grid { grid-template-columns: 1fr 1fr; }
+            .level-btn { font-size: 1.2rem; padding: 14px 4px; }
+            .frac-preview { font-size: 1rem; }
+            .frac-question { font-size: 1.1rem; }
+            .frac-question .frac { font-size: 1rem; }
+            .mixed-frac .whole { font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="app">
+    <h1>🧮 Fraction Challenge</h1>
+    <div class="subhead">➕ ➖ · worksheet style</div>
+
+    <div id="levelSelector">
+        <p style="font-weight:500; text-align:center; margin-bottom:8px; color:#2b4057;">Choose your level</p>
+        <div class="level-grid">
+            <button class="level-btn gold" data-level="gold">🥇 Gold</button>
+            <button class="level-btn green" data-level="green">🍏 Green</button>
+            <button class="level-btn purple" data-level="purple">🔮 Purple</button>
+            <button class="level-btn black" data-level="black">⬛ Black</button>
+        </div>
+        <p style="font-size:0.9rem; text-align:center; color:#5a6f84; margin-top:16px;">Gold (easiest) → Black (hardest)</p>
+    </div>
+
+    <div id="worksheetArea" class="hidden">
+        <div id="questionsContainer" class="worksheet"></div>
+
+        <div class="action-bar">
+            <button class="primary-btn" id="checkBtn">✅ Check answers</button>
+            <button class="secondary-btn" id="retryBtn">🔄 Try again (same questions)</button>
+            <button class="secondary-btn" id="newLevelBtn">📋 Choose another level</button>
+        </div>
+
+        <div class="score-display" id="scoreDisplay">Score: <span id="scoreNum">0</span> / 10</div>
+
+        <div class="perfect-banner" id="perfectBanner">
+            <span class="trophy">🏆</span>
+            <h2>PERFECT SCORE!</h2>
+            <p>10/10 — you're a fraction champion!</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ----- Fraction utilities -----
+        function gcd(a, b) {
+            a = Math.abs(a); b = Math.abs(b);
+            while (b) { [a, b] = [b, a % b]; }
+            return a;
+        }
+
+        function simplify(num, den) {
+            if (den < 0) { num = -num; den = -den; }
+            if (num === 0) return { num: 0, den: 1 };
+            const g = gcd(Math.abs(num), den);
+            return { num: num / g, den: den / g };
+        }
+
+        function fractionDisplay(num, den) {
+            if (num === 0) return '0';
+            const s = simplify(num, den);
+            if (s.den === 1) return `${s.num}`;
+            if (Math.abs(s.num) > s.den) {
+                const whole = Math.floor(s.num / s.den);
+                const rem = Math.abs(s.num % s.den);
+                if (rem === 0) return `${whole}`;
+                const sign = s.num < 0 ? '-' : '';
+                return `${sign}${Math.abs(whole)} ${rem}/${s.den}`;
+            }
+            return `${s.num}/${s.den}`;
+        }
+
+        function fractionDisplaySimple(num, den) {
+            const s = simplify(num, den);
+            if (s.den === 1) return `${s.num}`;
+            return `${s.num}/${s.den}`;
+        }
+
+        function parseFraction(input) {
+            input = input.trim();
+            if (input === '') return null;
+            const mixedMatch = input.match(/^(-?\d+)\s+(\d+)\/(\d+)$/);
+            if (mixedMatch) {
+                const whole = parseInt(mixedMatch[1]);
+                const num = parseInt(mixedMatch[2]);
+                const den = parseInt(mixedMatch[3]);
+                if (den === 0) return null;
+                const sign = whole < 0 ? -1 : 1;
+                const totalNum = sign * (Math.abs(whole) * den + num);
+                return { num: totalNum, den: den };
+            }
+            const fracMatch = input.match(/^(-?\d+)\/(\d+)$/);
+            if (fracMatch) {
+                const num = parseInt(fracMatch[1]);
+                const den = parseInt(fracMatch[2]);
+                if (den === 0) return null;
+                return { num, den };
+            }
+            const wholeMatch = input.match(/^(-?\d+)$/);
+            if (wholeMatch) {
+                const num = parseInt(wholeMatch[1]);
+                return { num, den: 1 };
+            }
+            return null;
+        }
+
+        function fractionsEqual(a, b) {
+            if (!a || !b) return false;
+            const sa = simplify(a.num, a.den);
+            const sb = simplify(b.num, b.den);
+            return sa.num === sb.num && sa.den === sb.den;
+        }
+
+        function formatSolution(num, den) {
+            const s = simplify(num, den);
+            if (s.den === 1) return `${s.num}`;
+            let result = `${s.num}/${s.den}`;
+            if (Math.abs(s.num) > s.den) {
+                const whole = Math.floor(s.num / s.den);
+                const rem = Math.abs(s.num % s.den);
+                if (rem > 0) {
+                    const sign = s.num < 0 ? '-' : '';
+                    const mixed = `${sign}${Math.abs(whole)} ${rem}/${s.den}`;
+                    result += ` (or ${mixed})`;
+                } else {
+                    result += ` (or ${whole})`;
+                }
+            }
+            if (num !== s.num || den !== s.den) {
+                const unsimplified = fractionDisplaySimple(num, den);
+                if (unsimplified !== result.split(' ')[0]) {
+                    result += ` (or ${unsimplified})`;
+                }
+            }
+            return result;
+        }
+
+        // ----- Build stacked fraction HTML -----
+        function buildFractionHTML(num, den) {
+            if (den === 1) return `<span style="font-weight:600;">${num}</span>`;
+            const absNum = Math.abs(num);
+            const sign = num < 0 ? '-' : '';
+            return `<span class="frac">${sign}<span class="num">${absNum}</span><span class="den">${den}</span></span>`;
+        }
+
+        function buildMixedHTML(whole, num, den) {
+            const sign = whole < 0 ? '-' : '';
+            const absWhole = Math.abs(whole);
+            return `<span class="mixed-frac"><span class="whole">${sign}${absWhole}</span><span class="frac"><span class="num">${num}</span><span class="den">${den}</span></span></span>`;
+        }
+
+        function buildEquivalentHTML(num, den, newDen) {
+            return `<span class="eq-frac"><span class="num">${num}</span><span class="den">${den}</span></span> <span class="frac-eq">=</span> <span class="eq-frac"><span class="num-placeholder"></span><span class="den">${newDen}</span></span> <span class="frac-eq">?</span>`;
+        }
+
+        function buildQuestionHTML(q) {
+            if (q.type === 'equivalent') {
+                // q.display looks like "2/5 = ? / 30"
+                const parts = q.display.split(' ');
+                // parts: ["2/5", "=", "?", "/", "30"]
+                // But actually it's "2/5 = ? / 30" → ["2/5", "=", "?", "/", "30"]
+                // Wait, let's parse properly
+                const match = q.display.match(/^(\d+)\/(\d+)\s*=\s*\?\s*\/\s*(\d+)$/);
+                if (match) {
+                    const num = parseInt(match[1]);
+                    const den = parseInt(match[2]);
+                    const newDen = parseInt(match[3]);
+                    return `<span class="frac-question">${buildEquivalentHTML(num, den, newDen)}</span>`;
+                }
+                // fallback
+                return `<span class="frac-question">${q.display}</span>`;
+            }
+            
+            // Fraction question: parse display string
+            let parts = q.display.split(' ');
+            let html = '';
+            let i = 0;
+            
+            while (i < parts.length) {
+                const part = parts[i];
+                if (part === '') { i++; continue; }
+                
+                if (part === '+') {
+                    html += `<span class="frac-sign"> + </span>`;
+                    i++;
+                } else if (part === '−' || part === '-') {
+                    html += `<span class="frac-sign"> − </span>`;
+                    i++;
+                } else if (part === '=') {
+                    html += `<span class="frac-eq"> = </span>`;
+                    i++;
+                } else if (part === '?') {
+                    html += `<span style="font-weight:600; margin:0 4px;">?</span>`;
+                    i++;
+                } else if (part.includes('/')) {
+                    const [num, den] = part.split('/').map(Number);
+                    html += buildFractionHTML(num, den);
+                    i++;
+                } else if (/^-?\d+$/.test(part)) {
+                    if (i + 1 < parts.length && parts[i+1].includes('/')) {
+                        const [num, den] = parts[i+1].split('/').map(Number);
+                        html += buildMixedHTML(parseInt(part), num, den);
+                        i += 2;
+                    } else {
+                        html += `<span style="font-weight:600;">${part}</span>`;
+                        i++;
+                    }
+                } else {
+                    html += part;
+                    i++;
+                }
+            }
+            return `<span class="frac-question">${html}</span>`;
+        }
+
+        // ----- Question generators -----
+        function rand(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function pick(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function shuffleArray(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function generateGoldQuestions() {
+            let questions = [];
+            // 8 add/sub, 2 equivalent
+            for (let i = 0; i < 8; i++) {
+                questions.push(generateAddSubFraction(true, [1, 2]));
+            }
+            for (let i = 0; i < 2; i++) {
+                questions.push(generateEquivalentQuestion());
+            }
+            return shuffleArray(questions);
+        }
+
+        function generateGreenQuestions() {
+            let questions = [];
+            // 8 equivalent, 2 add/sub
+            for (let i = 0; i < 8; i++) {
+                questions.push(generateEquivalentQuestion());
+            }
+            for (let i = 0; i < 2; i++) {
+                questions.push(generateAddSubFraction(true, [1, 2]));
+            }
+            return shuffleArray(questions);
+        }
+
+        function generateAddSubFraction(goldMode, factorList) {
+            let attempts = 0;
+            while (attempts < 100) {
+                attempts++;
+                let d1, d2;
+                let hasMixed = false;
+                let mixedNum = 0;
+
+                if (goldMode) {
+                    d1 = rand(2, 12);
+                    if (Math.random() < 0.4) {
+                        d2 = d1;
+                    } else {
+                        const factor = pick([2, 0.5]);
+                        d2 = Math.round(d1 * factor);
+                        if (d2 < 1 || d2 > 24) continue;
+                    }
+                    if (Math.random() < 0.5) {
+                        hasMixed = true;
+                        mixedNum = rand(1, 5);
+                    }
+                } else {
+                    const factor = pick(factorList);
+                    d1 = rand(2, 12);
+                    d2 = d1 * factor;
+                    if (d2 > 50) continue;
+                    if (Math.random() < 0.3) [d1, d2] = [d2, d1];
+                }
+
+                let n1 = rand(1, Math.min(d1 - 1, 20));
+                let n2 = rand(1, Math.min(d2 - 1, 20));
+
+                let mixedPart1 = 0;
+                let mixedPart2 = 0;
+                if (goldMode && hasMixed) {
+                    if (Math.random() < 0.5) {
+                        mixedPart1 = mixedNum;
+                    } else {
+                        mixedPart2 = mixedNum;
+                    }
+                }
+
+                const sign = Math.random() < 0.5 ? '+' : '-';
+
+                let total1 = mixedPart1 * d1 + n1;
+                let total2 = mixedPart2 * d2 + n2;
+                let resultNum, resultDen;
+                if (sign === '+') {
+                    resultNum = total1 * d2 + total2 * d1;
+                    resultDen = d1 * d2;
+                } else {
+                    resultNum = total1 * d2 - total2 * d1;
+                    resultDen = d1 * d2;
+                }
+
+                const s = simplify(resultNum, resultDen);
+                if (Math.abs(s.num) > 500 || s.den > 100 || s.den === 0) continue;
+                if (s.den > 100) continue;
+
+                let displayParts = [];
+                if (mixedPart1 > 0) displayParts.push(`${mixedPart1}`);
+                displayParts.push(`${n1}/${d1}`);
+                displayParts.push(sign);
+                if (mixedPart2 > 0) displayParts.push(`${mixedPart2}`);
+                displayParts.push(`${n2}/${d2}`);
+                displayParts.push('=');
+                displayParts.push('?');
+                let display = displayParts.join(' ');
+
+                return {
+                    display: display,
+                    answer: { num: resultNum, den: resultDen },
+                    answerDisplay: formatSolution(resultNum, resultDen),
+                    type: 'fraction',
+                    html: null // will be built during render
+                };
+            }
+            return {
+                display: '1/2 + 1/4 = ?',
+                answer: { num: 3, den: 4 },
+                answerDisplay: '3/4',
+                type: 'fraction',
+                html: null
+            };
+        }
+
+        function generateEquivalentQuestion() {
+            let attempts = 0;
+            while (attempts < 50) {
+                attempts++;
+                const num = rand(1, 10);
+                const den = rand(2, 15);
+                const factor = rand(2, 8);
+                const newDen = den * factor;
+                if (newDen > 99) continue;
+                const answer = num * factor;
+                if (answer > 99) continue;
+                const display = `${num}/${den} = ? / ${newDen}`;
+                return {
+                    display: display,
+                    answer: { num: answer, den: 1 },
+                    answerDisplay: `${answer}`,
+                    type: 'equivalent',
+                    html: null
+                };
+            }
+            return {
+                display: '2/5 = ? / 30',
+                answer: { num: 12, den: 1 },
+                answerDisplay: '12',
+                type: 'equivalent',
+                html: null
+            };
+        }
+
+        function generatePurpleQuestion() {
+            return generateAddSubFraction(false, [2, 3, 4, 5, 6, 10]);
+        }
+
+        function generateBlackQuestion() {
+            const factors = [7, 8, 9, 11, 12];
+            if (Math.random() < 0.2) {
+                return generateAddSubFraction(false, [5, 6, 10, 7, 8, 9, 11, 12]);
+            }
+            return generateAddSubFraction(false, factors);
+        }
+
+        // ----- State -----
+        let currentLevel = '';
+        let questions = [];
+        let userAnswers = [];
+        let isChecked = false;
+        let perfectShown = false;
+
+        const levelSelector = document.getElementById('levelSelector');
+        const worksheetArea = document.getElementById('worksheetArea');
+        const questionsContainer = document.getElementById('questionsContainer');
+        const checkBtn = document.getElementById('checkBtn');
+        const retryBtn = document.getElementById('retryBtn');
+        const newLevelBtn = document.getElementById('newLevelBtn');
+        const scoreNum = document.getElementById('scoreNum');
+        const perfectBanner = document.getElementById('perfectBanner');
+
+        // ----- Render -----
+        function renderWorksheet() {
+            questionsContainer.innerHTML = '';
+            userAnswers = new Array(10).fill('');
+
+            questions.forEach((q, i) => {
+                // Build HTML if not already set
+                if (!q.html) {
+                    q.html = buildQuestionHTML(q);
+                }
+
+                const row = document.createElement('div');
+                row.className = 'question-row';
+                row.dataset.index = i;
+
+                const numSpan = document.createElement('span');
+                numSpan.className = 'qnum';
+                numSpan.textContent = `${i+1}.`;
+
+                const textSpan = document.createElement('span');
+                textSpan.className = 'qtext';
+                textSpan.innerHTML = q.html;
+
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.className = 'qinput';
+                input.dataset.index = i;
+                input.value = userAnswers[i] || '';
+                input.placeholder = q.type === 'equivalent' ? 'e.g. 12' : 'e.g. 3/4';
+                input.addEventListener('input', (e) => {
+                    userAnswers[i] = e.target.value;
+                    updatePreview(e.target);
+                });
+
+                const preview = document.createElement('span');
+                preview.className = 'frac-preview';
+                preview.dataset.index = i;
+
+                const fb = document.createElement('span');
+                fb.className = 'qfeedback';
+                fb.dataset.index = i;
+                fb.textContent = '';
+
+                row.appendChild(numSpan);
+                row.appendChild(textSpan);
+                row.appendChild(input);
+                row.appendChild(preview);
+                row.appendChild(fb);
+                questionsContainer.appendChild(row);
+            });
+
+            isChecked = false;
+            perfectShown = false;
+            perfectBanner.classList.remove('show');
+            scoreNum.textContent = '0';
+            checkBtn.disabled = false;
+            checkBtn.textContent = '✅ Check answers';
+
+            document.querySelectorAll('.qinput').forEach(inp => {
+                inp.disabled = false;
+                inp.classList.remove('correct', 'wrong');
+            });
+        }
+
+        function updatePreview(input) {
+            const preview = input.parentElement.querySelector('.frac-preview');
+            if (!preview) return;
+            const val = input.value.trim();
+            if (val === '') {
+                preview.textContent = '';
+                return;
+            }
+            const parsed = parseFraction(val);
+            if (parsed) {
+                const s = simplify(parsed.num, parsed.den);
+                if (s.den === 1) {
+                    preview.textContent = `→ ${s.num}`;
+                } else if (Math.abs(s.num) > s.den) {
+                    const whole = Math.floor(s.num / s.den);
+                    const rem = Math.abs(s.num % s.den);
+                    if (rem === 0) {
+                        preview.textContent = `→ ${whole}`;
+                    } else {
+                        const sign = s.num < 0 ? '-' : '';
+                        preview.textContent = `→ ${sign}${Math.abs(whole)} ${rem}/${s.den}`;
+                    }
+                } else {
+                    preview.textContent = `→ ${s.num}/${s.den}`;
+                }
+            } else {
+                preview.textContent = '❓';
+            }
+        }
+
+        // ----- Check answers -----
+        function checkAnswers() {
+            if (isChecked) return;
+            let correctCount = 0;
+            const inputs = document.querySelectorAll('.qinput');
+            const feedbacks = document.querySelectorAll('.qfeedback');
+
+            inputs.forEach((inp, i) => {
+                const userVal = inp.value.trim();
+                const q = questions[i];
+                const correctAns = q.answer;
+                const fb = feedbacks[i];
+
+                if (userVal === '') {
+                    fb.innerHTML = `❌ <span class="show-answer">(answer: ${q.answerDisplay})</span>`;
+                    fb.className = 'qfeedback wrong';
+                    inp.classList.add('wrong');
+                    inp.disabled = true;
+                    return;
+                }
+
+                const parsed = parseFraction(userVal);
+                if (!parsed) {
+                    fb.innerHTML = `❌ <span class="show-answer">(answer: ${q.answerDisplay})</span>`;
+                    fb.className = 'qfeedback wrong';
+                    inp.classList.add('wrong');
+                    inp.disabled = true;
+                    return;
+                }
+
+                if (fractionsEqual(parsed, correctAns)) {
+                    correctCount++;
+                    fb.textContent = '✅ Correct!';
+                    fb.className = 'qfeedback correct';
+                    inp.classList.add('correct');
+                } else {
+                    fb.innerHTML = `❌ <span class="show-answer">(answer: ${q.answerDisplay})</span>`;
+                    fb.className = 'qfeedback wrong';
+                    inp.classList.add('wrong');
+                }
+                inp.disabled = true;
+            });
+
+            scoreNum.textContent = correctCount;
+            isChecked = true;
+            checkBtn.disabled = true;
+            checkBtn.textContent = '✅ Checked';
+
+            if (correctCount === 10) {
+                perfectBanner.classList.add('show');
+                perfectShown = true;
+            }
+        }
+
+        function retrySameQuestions() {
+            document.querySelectorAll('.qinput').forEach((inp, i) => {
+                inp.value = '';
+                inp.disabled = false;
+                inp.classList.remove('correct', 'wrong');
+                userAnswers[i] = '';
+                const preview = inp.parentElement.querySelector('.frac-preview');
+                if (preview) preview.textContent = '';
+            });
+            document.querySelectorAll('.qfeedback').forEach(fb => {
+                fb.textContent = '';
+                fb.className = 'qfeedback';
+            });
+            isChecked = false;
+            perfectShown = false;
+            perfectBanner.classList.remove('show');
+            scoreNum.textContent = '0';
+            checkBtn.disabled = false;
+            checkBtn.textContent = '✅ Check answers';
+        }
+
+        function resetToLevelSelect() {
+            levelSelector.classList.remove('hidden');
+            worksheetArea.classList.add('hidden');
+            currentLevel = '';
+            questions = [];
+            userAnswers = [];
+            isChecked = false;
+            perfectShown = false;
+            perfectBanner.classList.remove('show');
+        }
+
+        function initGame(level) {
+            currentLevel = level;
+            questions = [];
+            
+            if (level === 'gold') {
+                questions = generateGoldQuestions();
+            } else if (level === 'green') {
+                questions = generateGreenQuestions();
+            } else if (level === 'purple') {
+                for (let i = 0; i < 10; i++) {
+                    questions.push(generatePurpleQuestion());
+                }
+            } else if (level === 'black') {
+                for (let i = 0; i < 10; i++) {
+                    questions.push(generateBlackQuestion());
+                }
+            }
+            
+            // Build HTML for each question
+            questions.forEach(q => {
+                q.html = buildQuestionHTML(q);
+            });
+            
+            userAnswers = new Array(10).fill('');
+            levelSelector.classList.add('hidden');
+            worksheetArea.classList.remove('hidden');
+            renderWorksheet();
+        }
+
+        // ----- Event listeners -----
+        document.querySelectorAll('.level-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const level = e.currentTarget.dataset.level;
+                initGame(level);
+            });
+        });
+
+        checkBtn.addEventListener('click', checkAnswers);
+        retryBtn.addEventListener('click', retrySameQuestions);
+        newLevelBtn.addEventListener('click', resetToLevelSelect);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !worksheetArea.classList.contains('hidden')) {
+                const active = document.activeElement;
+                if (active && active.classList.contains('qinput')) {
+                    if (!isChecked) checkAnswers();
+                }
+            }
+        });
+
+    })();
+</script>
+</body>
+</html>
